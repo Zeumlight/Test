@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Grammar Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F3EE;
+    --paper-line:#DAD8CC;
+    --ink:#232A25;
+    --ink-soft:#565F58;
+    --board:#2C4A3E;
+    --board-dark:#1F362D;
+    --chalk-gold:#D8B84A;
+    --correct:#3E7A52;
+    --correct-bg:#E4EFE6;
+    --incorrect:#B5473F;
+    --incorrect-bg:#F5E3E0;
+    --try-bg:#FBF1DC;
+    --try-border:#D8B84A;
+    --card:#FBFAF6;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Lora',serif;
+    line-height:1.5;
+    background-image:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--paper-line) 28px);
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Header / Hero ---------- */
+  header.hero{
+    background:var(--board);
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.04), transparent 60%),
+      radial-gradient(ellipse at 80% 60%, rgba(255,255,255,0.03), transparent 55%);
+    color:#F4F1E6;
+    padding:56px 24px 64px;
+    text-align:center;
+    position:relative;
+    border-bottom:6px solid var(--board-dark);
+  }
+  header.hero::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-6px;
+    height:6px;
+    background:repeating-linear-gradient(90deg, var(--chalk-gold) 0 18px, transparent 18px 36px);
+    opacity:0.6;
+  }
+  .hero h1{
+    font-family:'Kalam',cursive;
+    font-weight:700;
+    font-size:clamp(2.2rem, 5vw, 3.4rem);
+    margin:0 0 8px;
+    letter-spacing:0.5px;
+    text-shadow:0 0 18px rgba(255,255,255,0.08);
+  }
+  .hero p.tagline{
+    font-family:'Lora',serif;
+    font-style:italic;
+    color:#CFE0D4;
+    font-size:1.05rem;
+    max-width:520px;
+    margin:0 auto;
+  }
+  .hero .underline-if-then{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin-top:22px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.8rem;
+    color:var(--chalk-gold);
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .hero .underline-if-then span.line{
+    width:40px;height:1px;background:var(--chalk-gold);opacity:0.6;
+  }
+
+  /* ---------- Progress bar ---------- */
+  .progress-wrap{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--card);
+    border-bottom:1px solid var(--paper-line);
+    padding:10px 16px;
+  }
+  .progress-inner{
+    max-width:820px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .progress-track{
+    flex:1;
+    height:8px;
+    background:var(--paper-line);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--board), var(--correct));
+    width:0%;
+    transition:width 0.4s ease;
+  }
+  .progress-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  nav.pills{
+    max-width:820px;
+    margin:10px auto 0;
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  nav.pills a{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    text-decoration:none;
+    color:var(--ink-soft);
+    background:transparent;
+    border:1px solid var(--paper-line);
+    padding:4px 10px;
+    border-radius:20px;
+    transition:all 0.2s;
+  }
+  nav.pills a:hover, nav.pills a:focus-visible{
+    border-color:var(--board);
+    color:var(--board);
+  }
+
+  /* ---------- Main layout ---------- */
+  main{
+    max-width:780px;
+    margin:0 auto;
+    padding:40px 20px 100px;
+  }
+
+  .part-banner{
+    background:var(--board);
+    color:#F4F1E6;
+    border-radius:var(--radius);
+    padding:22px 26px;
+    margin:56px 0 26px;
+    position:relative;
+    box-shadow:0 4px 0 var(--board-dark);
+  }
+  .part-banner:first-of-type{margin-top:0;}
+  .part-banner .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    color:var(--chalk-gold);
+    margin-bottom:6px;
+  }
+  .part-banner h2{
+    font-family:'Kalam',cursive;
+    font-size:1.9rem;
+    margin:0 0 4px;
+    font-weight:700;
+  }
+  .part-banner p{
+    margin:0;
+    color:#CFE0D4;
+    font-size:0.92rem;
+    font-style:italic;
+  }
+
+  .group-heading{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:34px 0 6px;
+    flex-wrap:wrap;
+  }
+  .group-heading h3{
+    font-family:'Kalam',cursive;
+    font-size:1.3rem;
+    margin:0;
+    color:var(--board);
+  }
+  .group-heading .instructions{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-left:4px solid var(--board);
+    border-radius:8px;
+    padding:18px 20px;
+    margin:14px 0;
+  }
+  .qcard .qnum{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    color:var(--board);
+    font-weight:600;
+    margin-bottom:6px;
+    display:block;
+  }
+  .qcard .qtext{
+    font-size:1.05rem;
+    margin:0 0 12px;
+  }
+
+  /* MC options */
+  .options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  @media(max-width:520px){.options{grid-template-columns:1fr;}}
+  .opt-btn{
+    text-align:left;
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    padding:9px 12px;
+    font-family:'Lora',serif;
+    font-size:0.95rem;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color 0.15s, background 0.15s;
+  }
+  .opt-btn:hover{border-color:var(--board);}
+  .opt-btn:focus-visible{outline:2px solid var(--board); outline-offset:2px;}
+  .opt-btn.chosen-correct{background:var(--correct-bg); border-color:var(--correct); color:var(--correct);}
+  .opt-btn.chosen-incorrect{background:var(--incorrect-bg); border-color:var(--incorrect); color:var(--incorrect); text-decoration:line-through; opacity:0.75;}
+  .opt-btn.reveal-correct{border-color:var(--correct); box-shadow:inset 0 0 0 1px var(--correct);}
+  .opt-btn:disabled{cursor:default;}
+
+  /* Text answer (gap fill / error correction) */
+  .answer-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .answer-row input[type=text]{
+    flex:1;
+    min-width:180px;
+    font-family:'Lora',serif;
+    font-size:0.98rem;
+    padding:8px 12px;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .answer-row input[type=text]:focus-visible{outline:2px solid var(--board); outline-offset:1px;}
+  .answer-row input[type=text]:disabled{background:#F0EFE9; color:var(--ink-soft);}
+  .check-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    background:var(--board);
+    color:#fff;
+    border:none;
+    border-radius:20px;
+    padding:9px 16px;
+    cursor:pointer;
+  }
+  .check-btn:hover{background:var(--board-dark);}
+  .check-btn:disabled{background:var(--paper-line); cursor:default;}
+  .attempts-left{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    color:var(--ink-soft);
+    width:100%;
+  }
+  .feedback{
+    margin-top:10px;
+    font-size:0.88rem;
+    font-family:'IBM Plex Mono',monospace;
+    padding:8px 12px;
+    border-radius:6px;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.correct{background:var(--correct-bg); color:var(--correct);}
+  .feedback.incorrect{background:var(--incorrect-bg); color:var(--incorrect);}
+  .feedback.tryagain{background:var(--try-bg); color:#8A6D1E; border:1px dashed var(--try-border);}
+  .feedback .answer-key{color:var(--ink-soft); font-style:italic; display:block; margin-top:4px;}
+  .explain-box{
+    margin-top:8px;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    font-family:'Lora',serif;
+    font-size:0.88rem;
+    color:var(--ink);
+  }
+  .explain-box .why-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.65rem;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--board);
+    display:block;
+    margin-bottom:4px;
+  }
+  .self-mark{
+    margin-top:6px;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+  .self-mark button{
+    background:none;
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    padding:2px 10px;
+    margin-left:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    cursor:pointer;
+  }
+  .self-mark button:hover{border-color:var(--board);}
+
+  /* Score summary */
+  .score-summary{
+    background:var(--board);
+    color:#F4F1E6;
+    border-radius:var(--radius);
+    padding:24px 26px;
+    text-align:center;
+    margin:30px 0 10px;
+  }
+  .score-summary .big{
+    font-family:'Kalam',cursive;
+    font-size:2.4rem;
+    color:var(--chalk-gold);
+  }
+  .score-summary p{margin:6px 0 0; color:#CFE0D4; font-size:0.9rem;}
+
+  /* Speaking challenge cards */
+  .speak-topic{margin:30px 0 10px;}
+  .speak-topic h4{
+    font-family:'Kalam',cursive;
+    color:var(--board);
+    font-size:1.15rem;
+    margin:0 0 4px;
+  }
+  .speak-topic .instr{font-size:0.85rem;color:var(--ink-soft);font-style:italic;margin-bottom:10px;}
+  .speak-card{
+    background:var(--card);
+    border:1px dashed var(--paper-line);
+    border-radius:8px;
+    padding:16px 20px;
+    margin:10px 0;
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  .speak-card .qnum{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    color:var(--chalk-gold);
+    background:var(--board);
+    border-radius:50%;
+    width:26px;height:26px;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+
+  /* Reflection */
+  .reflect-card{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:8px;
+    padding:16px 20px;
+    margin:12px 0;
+  }
+  .reflect-card .qtext{font-size:1rem;margin-bottom:10px;}
+  .reflect-card textarea{
+    width:100%;
+    font-family:'Lora',serif;
+    font-size:0.95rem;
+    padding:10px 12px;
+    border:1px solid var(--paper-line);
+    border-radius:6px;
+    background:repeating-linear-gradient(#fff 0 26px, #EFEDE4 27px);
+    resize:vertical;
+    min-height:60px;
+  }
+  .confidence-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .confidence-row input[type=range]{flex:1;min-width:160px;accent-color:var(--board);}
+  .confidence-value{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--board);
+    color:#fff;
+    border-radius:50%;
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.85rem;
+  }
+
+  footer{
+    text-align:center;
+    padding:30px 20px 50px;
+    color:var(--ink-soft);
+    font-size:0.78rem;
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>The Grammar Notebook</h1>
+  <p class="tagline">Conditionals, modals &amp; reported speech — worked through one sentence at a time.</p>
+  <div class="underline-if-then"><span class="line"></span> if clause &rarr; result clause <span class="line"></span></div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <span class="progress-label mono" id="progressLabel">0 / 39 checked</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <nav class="pills">
+    <a href="#conditionals">Conditionals</a>
+    <a href="#modals">Modals</a>
+    <a href="#reported">Reported Speech</a>
+    <a href="#speaking">Speaking</a>
+    <a href="#reflection">Reflection</a>
+  </nav>
+</div>
+
+<main id="quizRoot"></main>
+
+<footer>made for the classroom &middot; no answers are stored or sent anywhere</footer>
+
+<script>
+/* ======================= DATA ======================= */
+const MAX_ATTEMPTS = 2;
+
+const graded = [
+  {
+    id:'conditionals', anchor:'conditionals',
+    eyebrow:'Part 1', title:'Conditionals', subtitle:'First, second, and third conditionals',
+    groups:[
+      { type:'mc', heading:'Multiple Choice', instr:'Choose the correct option.', qs:[
+        {num:1, text:'If I ______ more free time, I would study English every day.', options:['have','had','had had','was'], correct:1,
+          explain:'This describes an unlikely or hypothetical present situation, so it needs the second conditional: If + past simple, ... would + base verb.'},
+        {num:2, text:'If she had played better, we would ______ won the game.', options:['had','have','has','were'], correct:1,
+          explain:'This is the third conditional, for an unreal past. The result clause needs "would have + past participle" \u2014 so "would have won".'},
+        {num:3, text:'If it ______ tomorrow, we ______ at home.', options:['rains / will stay','rained / would stay','rain / stayed','will rain / stay'], correct:0,
+          explain:'This is a realistic future possibility, so it needs the first conditional: If + present simple, ... will + base verb.'},
+        {num:4, text:'If you ______ enough water, you ______ healthier.', options:['drink / will feel','drank / would feel','will drink / feel','drinks / would feel'], correct:0,
+          explain:'Another first conditional: a likely future result. The if-clause takes the present simple ("drink"), and the result clause takes "will + base verb" ("will feel").'},
+      ]},
+      { type:'gap', heading:'Gap Fill', instr:'Complete each sentence with the correct word or verb form.', qs:[
+        {num:5, text:'If it rains, I ______ stay at home.', answers:['will','i will'],
+          explain:'First conditional result clauses use "will + base verb" for a likely future outcome.'},
+        {num:6, text:'If I had ______ (know) before, I would have been close friends.', answers:['known'],
+          explain:'Third conditional if-clauses use the past perfect: "had + past participle" \u2014 "had known".'},
+        {num:7, text:'If I ______ (be) rich, I ______ (travel) around the world.', answers:['were, would travel','was, would travel'],
+          explain:'Second conditional: the if-clause uses the past simple ("were", the traditional hypothetical form of "be"), and the result clause uses "would + base verb" ("would travel").'},
+        {num:8, text:'If I lived in a big city, I ______ (use) public transport.', answers:['would use'],
+          explain:'Second conditional result clauses take "would + base verb": "would use".'},
+        {num:9, text:'If you had more money, you ______ (buy) a new car.', answers:['would buy'],
+          explain:'Second conditional result clauses take "would + base verb": "would buy".'},
+      ]},
+      { type:'error', heading:'Error Correction', instr:'Find and correct the mistake in each sentence.', qs:[
+        {num:10, text:'If you go, I will visited.', answers:['if you go, i will visit'],
+          explain:'First conditional result clauses need "will + base verb", not "will + past participle" \u2014 so "will visit", not "will visited".'},
+        {num:11, text:'I were rich, I would buy a boat.', answers:['if i were rich, i would buy a boat'],
+          explain:'Conditional sentences need the conjunction "If" to introduce the condition. The sentence is missing it entirely.'},
+        {num:12, text:'If she had studied harder, she would passed the exam.', answers:['if she had studied harder, she would have passed the exam'],
+          explain:'Third conditional result clauses need "would have + past participle", not "would + past participle" \u2014 so "would have passed".'},
+      ]},
+    ]
+  },
+  {
+    id:'modals', anchor:'modals',
+    eyebrow:'Part 2', title:'Modals', subtitle:'Obligation, no obligation, prohibition, and permission',
+    groups:[
+      { type:'mc', heading:'Multiple Choice', instr:'Choose the correct option.', qs:[
+        {num:13, text:"You ______ wear your seatbelt while driving. It's the law.", options:['can','must',"don't have to",'let'], correct:1,
+          explain:'"Must" expresses strong obligation, especially for rules and laws set by the speaker or a clear authority.'},
+        {num:14, text:'To improve your English, you ______ practice.', options:['must','let','make','need'], correct:0,
+          explain:'"Must" is followed directly by the base verb ("must practice"). "Need" would require "to" ("need to practice") to work as a modal-like verb here.'},
+        {num:15, text:'You ______ smoke in the hospital; it is prohibited.', options:['might not',"mustn't","don't have to",'shouldn\u2019t'], correct:1,
+          explain:'"Mustn\u2019t" expresses prohibition \u2014 something that is not allowed. "Don\u2019t have to" would wrongly suggest it\u2019s just optional.'},
+      ]},
+      { type:'gap', heading:'Gap Fill', instr:'Complete each sentence with a suitable modal verb.', qs:[
+        {num:16, text:'You ______ (wear) a seatbelt when you drive.', answers:['must wear','have to wear'],
+          explain:'Obligation is expressed with "must" or "have to" + base verb.'},
+        {num:17, text:'My brother ______ wake up early because he starts work at 7:00 a.m.', answers:['has to'],
+          explain:'This is an external obligation (his job schedule), and the subject is third person singular, so it\u2019s "has to", not "have to".'},
+        {num:18, text:'I ______ (finish) this project by tomorrow morning.', answers:['must finish','have to finish'],
+          explain:'Obligation is expressed with "must" or "have to" + base verb.'},
+        {num:19, text:'You ______ (park) here; it is a restricted area.', answers:["mustn't park","can't park","cannot park"],
+          explain:'Prohibition ("not allowed to") is expressed with "mustn\u2019t" or "can\u2019t".'},
+        {num:20, text:'Students ______ (use) their phones during the exam.', answers:["mustn't use","must not use"],
+          explain:'Prohibition during an exam is expressed with "mustn\u2019t" (must not) + base verb.'},
+      ]},
+      { type:'error', heading:'Error Correction', instr:'Find and correct the mistake in each sentence.', qs:[
+        {num:21, text:'Carlos have to play soccer after the school.', answers:['carlos has to play soccer after school'],
+          explain:'With a third person singular subject ("Carlos"), the modal-like verb needs an -s: "has to", not "have to". Also, "after school" (as a routine/place) doesn\u2019t take "the".'},
+        {num:22, text:'You must to wear a helmet when you ride a motorbike.', answers:['you must wear a helmet when you ride a motorbike'],
+          explain:'"Must" is a modal verb and is followed directly by the base verb \u2014 never "to". So "must wear", not "must to wear".'},
+        {num:23, text:"You don't must use your phone during the exam.", answers:["you mustn't use your phone during the exam"],
+          explain:'"Must" doesn\u2019t use "don\u2019t" to form a negative. Prohibition is expressed as "mustn\u2019t" (must not).'},
+        {num:24, text:"She doesn't has to work on Sundays.", answers:["she doesn't have to work on sundays"],
+          explain:'The auxiliary "doesn\u2019t" already carries the third person -s, so the verb after it stays in its base form: "have to", not "has to".'},
+        {num:25, text:'My parents let me to stay out late on weekends.', answers:['my parents let me stay out late on weekends'],
+          explain:'"Let" is followed by an object + base verb, with no "to" \u2014 so "let me stay", not "let me to stay".'},
+      ]},
+    ]
+  },
+  {
+    id:'reported', anchor:'reported',
+    eyebrow:'Part 3', title:'Reported Speech', subtitle:'Backshifting, questions, and reporting verbs',
+    groups:[
+      { type:'mc', heading:'Multiple Choice', instr:'Choose the correct option.', qs:[
+        {num:26, text:'Anton asked me where I ______ from.', options:['am','was','were','be'], correct:1,
+          explain:'In reported speech, present tenses usually shift back one step into the past: "am" becomes "was".'},
+        {num:27, text:'She ______ me that she liked playing tennis.', options:['said','told','asked','suggested'], correct:1,
+          explain:'"Tell" is followed by a direct object (told me), while "say" is not (you can\u2019t say "said me").'},
+        {num:28, text:'He asked me ______ I wanted to go skiing.', options:['that','what','whether','do'], correct:2,
+          explain:'Reported yes/no questions are introduced with "if" or "whether", not "that" or "what".'},
+        {num:29, text:'Kate said she ______ think about my suggestion.', options:['will','can','would','must'], correct:2,
+          explain:'In reported speech, "will" backshifts to "would".'},
+      ]},
+      { type:'gap', heading:'Gap Fill', instr:'Put each sentence into reported speech using the correct form of the word in brackets.', qs:[
+        {num:30, text:'"I\'m meeting Javi at the pool." Luisa said she ______ (meet) Javi at the pool.', answers:['was meeting'],
+          explain:'Present continuous backshifts to past continuous: "am meeting" \u2192 "was meeting".'},
+        {num:31, text:'"I saw the film last week." He said he ______ (see) the film the week before.', answers:['had seen'],
+          explain:'Past simple backshifts to past perfect: "saw" \u2192 "had seen".'},
+        {num:32, text:'"Please wash your hands." I told you ______ (wash) your hands.', answers:['to wash'],
+          explain:'Reported imperatives use the pattern: tell/ask + object + to + infinitive \u2014 "told you to wash".'},
+        {num:33, text:'The doctor recommended ______ (swim) twice a week.', answers:['swimming'],
+          explain:'"Recommend" is followed by a gerund (-ing form), not a to-infinitive \u2014 "recommended swimming".'},
+        {num:34, text:'She complained ______ (get) up early.', answers:['about getting','of getting'],
+          explain:'"Complain" is typically followed by "about" + gerund \u2014 "complained about getting up early".'},
+      ]},
+      { type:'error', heading:'Error Correction', instr:'Find and correct the mistake in each sentence.', qs:[
+        {num:35, text:'Anton asked me where was I from.', answers:['anton asked me where i was from'],
+          explain:'Reported questions use normal statement word order (subject before verb), not question word order \u2014 "where I was", not "where was I".'},
+        {num:36, text:'She asked me did I like playing tennis.', answers:['she asked me if i liked playing tennis','she asked me whether i liked playing tennis'],
+          explain:'Reported yes/no questions need "if" or "whether" plus normal word order, not the auxiliary-first question form ("did I").'},
+        {num:37, text:'He said me that he was tired.', answers:['he told me that he was tired'],
+          explain:'"Say" cannot take an indirect object directly \u2014 you can\u2019t "say me" something. Use "told me" instead.'},
+        {num:38, text:'The doctor recommended to swim twice a week.', answers:['the doctor recommended swimming twice a week'],
+          explain:'"Recommend" is followed by a gerund, not a to-infinitive \u2014 "recommended swimming", not "recommended to swim".'},
+        {num:39, text:'They agreed paying him the money.', answers:['they agreed to pay him the money'],
+          explain:'"Agree" is followed by a to-infinitive, not a gerund \u2014 "agreed to pay", not "agreed paying".'},
+      ]},
+    ]
+  },
+];
+
+const speaking = {
+  anchor:'speaking', eyebrow:'Part 4', title:'Speaking Challenge',
+  subtitle:'Work in pairs. Take turns asking and answering — try to use the target grammar.',
+  topics:[
+    { name:'Conditionals', instr:'Use the first, second, and third conditionals.', qs:[
+      {num:40, text:'What will you do this weekend if the weather is good?'},
+      {num:41, text:'If you could change one thing about your city, what would you change and why?'},
+      {num:42, text:'Think of a decision you made in the past. What would have happened if you had chosen differently?'},
+    ]},
+    { name:'Modals', instr:"Use modals such as have to, must, mustn't, and (not) be allowed to.", qs:[
+      {num:43, text:'What did you have to do at home when you were a kid?'},
+      {num:44, text:"What are some rules you must follow where you study or work, and what mustn't you do there?"},
+      {num:45, text:'When you were younger, what were you allowed to do, and what weren\u2019t you allowed to do?'},
+    ]},
+    { name:'Reported Speech', instr:'Report what people said using verbs like said, told, asked, recommended, and suggested.', qs:[
+      {num:46, text:'Think about your last conversation with a friend. What did they tell you?'},
+      {num:47, text:'What is the best advice someone has given you? What did they suggest or recommend?'},
+      {num:48, text:'Tell your partner about a promise someone made. What did they say they would do?'},
+    ]},
+  ]
+};
+
+const reflection = {
+  anchor:'reflection', eyebrow:'Part 5', title:'Reflection',
+  subtitle:'Answer honestly — there are no right or wrong answers here.',
+  groups:[
+    { heading:'What you learned', qs:[
+      {num:49, text:'Which topic did you find easiest \u2014 conditionals, modals, or reported speech? Why?'},
+      {num:50, text:'What is one new thing you learned or understood better while doing this quiz?'},
+      {num:51, text:'Which grammar point do you now feel most confident using? Write an example sentence of your own.'},
+    ]},
+    { heading:'What to work on', qs:[
+      {num:52, text:'Which part was the most difficult for you, and what made it challenging?'},
+      {num:53, text:'What kind of mistakes did you make most often (for example, verb tenses, word order, or missing words)?'},
+      {num:54, text:'What is one grammar point you still need to practice more?'},
+      {num:55, text:'What will you do to improve before the next test (for example, review your notes, do more exercises, or practice speaking)?'},
+    ]}
+  ],
+  confidence:{num:56, text:'On a scale of 1 to 5, how confident do you feel about your English after this quiz?'}
+};
+
+/* ======================= STATE ======================= */
+const results = {}; // num -> true/false
+let totalGraded = 0;
+graded.forEach(part => part.groups.forEach(g => totalGraded += g.qs.length));
+
+function normalize(s){
+  return s.toLowerCase()
+    .replace(/[.!?,;:'"\u2019]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function updateProgress(){
+  const done = Object.keys(results).length;
+  const pct = totalGraded ? Math.round((done/totalGraded)*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + totalGraded + ' checked';
+}
+
+function setResult(num, val){
+  results[num] = val;
+  updateProgress();
+  refreshScoreSummaries();
+}
+
+/* ======================= RENDER ======================= */
+const root = document.getElementById('quizRoot');
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+
+function appendExplanation(container, text, label){
+  const box = el('div','explain-box');
+  box.appendChild(el('span','why-label', label || 'Why'));
+  box.appendChild(el('span', null, text));
+  container.appendChild(box);
+}
+
+function renderMC(q, container){
+  const card = el('div','qcard');
+  card.id = 'q'+q.num;
+  card.appendChild(el('span','qnum','Question '+q.num));
+  card.appendChild(el('p','qtext', q.text));
+  const opts = el('div','options');
+  const btns = [];
+  let attempts = 0;
+  let finished = false;
+
+  const fb = el('div','feedback');
+
+  function finish(correctOnEnd){
+    finished = true;
+    btns.forEach(x=>x.disabled=true);
+    btns[q.correct].classList.add('reveal-correct');
+    fb.classList.remove('tryagain');
+    fb.classList.add('show', correctOnEnd ? 'correct' : 'incorrect');
+    fb.innerHTML = correctOnEnd ? "&#10003; Correct." : "&#10007; The correct answer is highlighted above.";
+    appendExplanation(fb, q.explain);
+    setResult(q.num, correctOnEnd);
+  }
+
+  q.options.forEach((optText, i) => {
+    const b = el('button','opt-btn', String.fromCharCode(65+i)+'.  '+optText);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      if(finished || b.disabled) return;
+      attempts++;
+      if(i === q.correct){
+        b.classList.add('chosen-correct');
+        finish(true);
+      } else {
+        b.classList.add('chosen-incorrect');
+        b.disabled = true;
+        if(attempts >= MAX_ATTEMPTS){
+          finish(false);
+        } else {
+          fb.classList.remove('correct','incorrect');
+          fb.classList.add('show','tryagain');
+          fb.innerHTML = 'Not quite — one more try!';
+        }
+      }
+    });
+    btns.push(b);
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  card.appendChild(fb);
+  container.appendChild(card);
+}
+
+function renderTextQ(q, container, kind){
+  const card = el('div','qcard');
+  card.id = 'q'+q.num;
+  card.appendChild(el('span','qnum','Question '+q.num));
+  card.appendChild(el('p','qtext', q.text));
+  const row = el('div','answer-row');
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.placeholder = kind === 'error' ? 'Write the corrected sentence...' : 'Type your answer...';
+  input.setAttribute('aria-label','Answer for question '+q.num);
+  const btn = el('button','check-btn','Check');
+  btn.type = 'button';
+  row.appendChild(input);
+  row.appendChild(btn);
+  card.appendChild(row);
+
+  const fb = el('div','feedback');
+  card.appendChild(fb);
+
+  let attempts = 0;
+  let finished = false;
+
+  function check(){
+    if(finished) return;
+    attempts++;
+    const val = normalize(input.value);
+    const isCorrect = q.answers.some(a => normalize(a) === val);
+    fb.innerHTML = '';
+    fb.classList.remove('correct','incorrect','tryagain');
+    fb.classList.add('show');
+
+    if(isCorrect){
+      finished = true;
+      input.disabled = true; btn.disabled = true;
+      fb.classList.add('correct');
+      fb.innerHTML = "&#10003; That's right.";
+      appendExplanation(fb, q.explain);
+      setResult(q.num, true);
+      return;
+    }
+
+    if(attempts < MAX_ATTEMPTS){
+      fb.classList.add('tryagain');
+      fb.textContent = 'Not quite — take another look and try again!';
+    } else {
+      finished = true;
+      input.disabled = true; btn.disabled = true;
+      fb.classList.add('incorrect');
+      fb.innerHTML = "&#10007; Not quite. <span class='answer-key'>Model answer: " + q.answers[0] + "</span>";
+      appendExplanation(fb, q.explain);
+      setResult(q.num, false);
+      const sm = el('div','self-mark','Think your answer was still right?');
+      const ok = el('button',null,"Mark as correct");
+      ok.type='button';
+      ok.addEventListener('click', ()=>{ setResult(q.num,true); fb.classList.remove('incorrect'); fb.classList.add('correct'); const note = el('p',null,'Marked correct.'); note.style.margin='6px 0 0'; fb.insertBefore(note, fb.firstChild); sm.remove(); });
+      sm.appendChild(ok);
+      fb.appendChild(sm);
+    }
+  }
+  btn.addEventListener('click', check);
+  input.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); check(); }});
+  container.appendChild(card);
+}
+
+function renderScoreSummary(part){
+  const wrap = el('div','score-summary');
+  wrap.id = 'score-'+part.id;
+  root_score_update(wrap, part);
+  return wrap;
+}
+
+function root_score_update(wrap, part){
+  let nums = [];
+  part.groups.forEach(g => g.qs.forEach(q => nums.push(q.num)));
+  const answered = nums.filter(n => n in results);
+  const correct = nums.filter(n => results[n] === true);
+  wrap.innerHTML = '';
+  const big = el('div','big', correct.length + ' / ' + nums.length);
+  wrap.appendChild(big);
+  wrap.appendChild(el('p', null, answered.length + ' of ' + nums.length + ' questions checked in ' + part.title));
+}
+
+const scoreSummaries = [];
+
+function refreshScoreSummaries(){
+  scoreSummaries.forEach(({wrap, part}) => root_score_update(wrap, part));
+}
+
+function renderGradedPart(part){
+  const banner = el('div','part-banner');
+  banner.id = part.anchor;
+  banner.appendChild(el('div','eyebrow', part.eyebrow));
+  banner.appendChild(el('h2', null, part.title));
+  banner.appendChild(el('p', null, part.subtitle));
+  root.appendChild(banner);
+
+  part.groups.forEach(g => {
+    const gh = el('div','group-heading');
+    gh.appendChild(el('h3', null, g.heading));
+    gh.appendChild(el('span','instructions', g.instr));
+    root.appendChild(gh);
+    g.qs.forEach(q => {
+      if(g.type === 'mc') renderMC(q, root);
+      else renderTextQ(q, root, g.type);
+    });
+  });
+
+  const summary = renderScoreSummary(part);
+  scoreSummaries.push({wrap:summary, part});
+  root.appendChild(summary);
+}
+
+function renderSpeaking(sp){
+  const banner = el('div','part-banner');
+  banner.id = sp.anchor;
+  banner.appendChild(el('div','eyebrow', sp.eyebrow));
+  banner.appendChild(el('h2', null, sp.title));
+  banner.appendChild(el('p', null, sp.subtitle));
+  root.appendChild(banner);
+
+  sp.topics.forEach(topic => {
+    const t = el('div','speak-topic');
+    t.appendChild(el('h4', null, topic.name));
+    t.appendChild(el('p','instr', topic.instr));
+    root.appendChild(t);
+    topic.qs.forEach(q => {
+      const card = el('div','speak-card');
+      card.appendChild(el('span','qnum', q.num));
+      card.appendChild(el('p','qtext', q.text));
+      root.appendChild(card);
+    });
+  });
+}
+
+function renderReflection(rf){
+  const banner = el('div','part-banner');
+  banner.id = rf.anchor;
+  banner.appendChild(el('div','eyebrow', rf.eyebrow));
+  banner.appendChild(el('h2', null, rf.title));
+  banner.appendChild(el('p', null, rf.subtitle));
+  root.appendChild(banner);
+
+  rf.groups.forEach(g => {
+    const gh = el('div','group-heading');
+    gh.appendChild(el('h3', null, g.heading));
+    root.appendChild(gh);
+    g.qs.forEach(q => {
+      const card = el('div','reflect-card');
+      card.appendChild(el('span','qnum','Question '+q.num));
+      card.appendChild(el('p','qtext', q.text));
+      const ta = document.createElement('textarea');
+      ta.setAttribute('aria-label','Reflection for question '+q.num);
+      ta.placeholder = 'Write your thoughts here...';
+      card.appendChild(ta);
+      root.appendChild(card);
+    });
+  });
+
+  // confidence slider
+  const gh2 = el('div','group-heading');
+  gh2.appendChild(el('h3', null, 'One more thing'));
+  root.appendChild(gh2);
+  const card = el('div','reflect-card');
+  card.appendChild(el('span','qnum','Question '+rf.confidence.num));
+  card.appendChild(el('p','qtext', rf.confidence.text));
+  const row = el('div','confidence-row');
+  const range = document.createElement('input');
+  range.type = 'range'; range.min = 1; range.max = 5; range.value = 3;
+  range.setAttribute('aria-label','Confidence level 1 to 5');
+  const valBubble = el('div','confidence-value','3');
+  range.addEventListener('input', ()=> valBubble.textContent = range.value);
+  row.appendChild(range);
+  row.appendChild(valBubble);
+  card.appendChild(row);
+  root.appendChild(card);
+}
+
+/* ======================= BUILD PAGE ======================= */
+graded.forEach(renderGradedPart);
+renderSpeaking(speaking);
+renderReflection(reflection);
+updateProgress();
+</script>
+</body>
+</html>
